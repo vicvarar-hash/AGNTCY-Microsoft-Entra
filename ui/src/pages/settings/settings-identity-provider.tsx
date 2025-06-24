@@ -9,7 +9,6 @@ import {PATHS} from '@/router/paths';
 import {Link, Typography} from '@outshift/spark-design';
 
 const SettingsIdentityProvider: React.FC = () => {
-  // TODO: Fetch the identity provider
   return (
     <BasePage
       title="Identity Provider"
@@ -27,6 +26,10 @@ const SettingsIdentityProvider: React.FC = () => {
         {
           label: 'Identity Provider',
           href: PATHS.settingsIdentityProvider
+        },
+        {
+          label: 'Api Key',
+          href: PATHS.settingsApiKey
         }
       ]}
       breadcrumbs={[
