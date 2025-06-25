@@ -5,18 +5,25 @@
 
 import {useCallback, useMemo, useState} from 'react';
 import {ConditionalQueryRenderer} from '../../ui/conditional-query-renderer';
-import {Card, CardContent, CardHeader, CardTitle} from '../../ui/card';
 import {toast} from 'sonner';
 import CustomLoaderTable from '../../ui/custom-loader-table';
 import {createPortal} from 'react-dom';
 import {DataTable} from '../../ui/data-table';
+import {Card, Table} from '@outshift/spark-design';
+import {useGetTenants} from '@/queries';
+import {MRT_PaginationState, MRT_SortingState} from 'material-react-table';
 
-export const ListConfigurations = () => {
+export const ListOrganizations = () => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   // const [tempAirConfig, setTempAirConfig] = useState<Air | undefined>(undefined);
   const [searchKeyword, setSearchKeyword] = useState<string>();
+  const [pagination, setPagination] = useState<MRT_PaginationState>({
+    pageIndex: 0,
+    pageSize: 15
+  });
+  const [sorting, setSorting] = useState<MRT_SortingState>([]);
 
-  // const {data, isLoading, refetch, error} = useAirs();
+  const {data, isLoading, isFetching, refetch, error} = useGetTenants();
 
   // const deleteAirMutation = useDeleteAir({
   //   callbacks: {
@@ -65,11 +72,85 @@ export const ListConfigurations = () => {
 
   return (
     <>
-      <Card className="p-0">
-        <CardHeader className="pb-0">
-          <CardTitle>AIR Configurations</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <Card sx={{p: 0}}>
+        <ConditionalQueryRenderer
+          itemName="organizations"
+          data={data?.tenants}
+          error={error}
+          isLoading={isLoading || isFetching}
+          useRelativeLoader
+          emptyListStateProps={{
+            actionCallback: () => {
+              // setApiKeyMutation.mutate();
+            },
+            actionTitle: 'New organization'
+          }}
+          errorListStateProps={{
+            actionCallback: () => {
+              void refetch();
+            },
+            actionTitle: 'Retry'
+          }}
+        >
+          <Table
+            columns={[]}
+            data={data?.tenants || []}
+            densityCompact
+            state={{pagination, sorting}}
+            onSortingChange={setSorting}
+            onPaginationChange={setPagination}
+            title={{label: 'organizations', count: 12}}
+            enableRowActions={false}
+            enableColumnPinning={false}
+            isLoading={isLoading || isFetching}
+            topToolbarProps={{
+              enableArrangeColumns: false,
+              enableActions: false
+            }}
+          />
+          {/* <Card className="flex justify-between items-center w-full">
+        <div className="flex gap-4 items-center">
+          <div className="flex gap-2 items-center">
+            <Typography variant="body2" fontWeight={600}>
+              API Key:
+            </Typography>
+            <Typography variant="body2">
+              {data?.apiKey?.apiKey ? `${'*'.repeat(55)}${data.apiKey.apiKey.slice(-3)}` : 'No API Key available'}
+            </Typography>
+          </div>
+          <CopyButton
+            text={data?.apiKey?.apiKey || ''}
+            onCopy={() => {
+              toast({
+                title: 'API Key copied to clipboard',
+                description: 'You can now use this API Key in your applications.',
+                type: 'success'
+              });
+            }}
+          />
+        </div>
+
+        <Tooltip title="Refresh API Key" placement="top">
+          <Button
+            onClick={() => handleChangeActionsModal(true)}
+            variant="primary"
+            color="negative"
+            startIcon={<RefreshCcwIcon className="w-4 h-4" />}
+          >
+            Refresh
+          </Button>
+        </Tooltip>
+      </Card>
+      <ConfirmModal
+        open={openActionsModal}
+        title="Confirm Action"
+        description="Are you sure you want to refresh your API Key? This action will invalidate your current API Key and generate a new one. Please ensure that you update your applications accordingly."
+        confirmButtonText="Refresh API Key"
+        onCancel={() => handleChangeActionsModal(false)}
+        onConfirm={handleConfirmAction}
+      /> */}
+        </ConditionalQueryRenderer>
+        {/* <CardContent>
           <ConditionalQueryRenderer
             data={undefined}
             isLoading={true}
@@ -79,7 +160,7 @@ export const ListConfigurations = () => {
             // customEmpty={<Empty />}
             classNameContainer="p-0 my-8"
           >
-            {/* <DataTable
+            <DataTable
               showToolbar
               filterBarProps={{
                 count: filteredData?.length || 0,
@@ -91,9 +172,9 @@ export const ListConfigurations = () => {
               data={filteredData ?? []}
               usePagination
               rowCount={filteredData?.length || 0}
-            /> */}
+            />
           </ConditionalQueryRenderer>
-        </CardContent>
+        </CardContent> */}
       </Card>
       {/* {tempAirConfig &&
         createPortal(
