@@ -15,7 +15,7 @@ import {generatePath, useNavigate} from 'react-router-dom';
 import {PATHS} from '@/router/paths';
 import {FilterSections} from '@/components/shared/filters-sections';
 import {App, AppType} from '@/types/api/app';
-import {IdCardIcon, RefreshCcwIcon, Trash2Icon} from 'lucide-react';
+import {IdCardIcon, PlusIcon, RefreshCcwIcon, Trash2Icon} from 'lucide-react';
 import {ConfirmModal} from '@/components/ui/confirm-modal';
 import {useDeleteAgenticService} from '@/mutations';
 import {BadgeModalForm} from '@/components/shared/badge-modal-form';
@@ -223,6 +223,14 @@ export const ListAgenticServices = () => {
                 title="No Agentic Services"
                 description="Currently, there are no agentic services available."
                 containerProps={{paddingBottom: '40px'}}
+                actionTitle="Create Agentic Service"
+                actionCallback={() => {
+                  void navigate(PATHS.agenticServices.create);
+                }}
+                actionButtonProps={{
+                  sx: {fontWeight: '600 !important'},
+                  startIcon: <PlusIcon className="w-4 h-4" />
+                }}
               />
             )}
           />
