@@ -32,6 +32,7 @@ export const CreatePolicyStepper = () => {
 const FormStepperComponent = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [flagCreatePolicy, setFlagCreatePolicy] = useState(true);
+  const [flagCreateRules, setFlagCreateRules] = useState(true);
 
   const methods = useStepper();
 
@@ -70,8 +71,17 @@ const FormStepperComponent = () => {
   const mutationCreatePolicy = useCreatePolicy({
     callbacks: {
       onSuccess: (resp) => {
-        setFlagCreatePolicy(true);
-        void handleCreateRules(resp.data);
+        if (flagCreateRules) {
+          setFlagCreatePolicy(true);
+          void handleCreateRules(resp.data);
+        } else {
+          toast({
+            title: 'Success',
+            description: `Policy "${resp.data.name}" created successfully.`,
+            type: 'success'
+          });
+          void navigate(PATHS.policies.base, {replace: true});
+        }
       },
       onError: () => {
         setFlagCreatePolicy(false);
@@ -88,9 +98,8 @@ const FormStepperComponent = () => {
   const handleCreateRules = useCallback(
     async (policy: Policy) => {
       const valuesPolicyLogic = policyLogicForm.getValues();
-      if (valuesPolicyLogic.rules.length > 0 && policy.id) {
+      if (valuesPolicyLogic?.rules?.length > 0 && policy.id) {
         try {
-          // Execute all rule creation mutations concurrently
           await Promise.all(
             valuesPolicyLogic.rules.map((rule) => {
               if (rule.tasks.action !== RuleAction.RULE_ACTION_UNSPECIFIED) {
@@ -105,7 +114,7 @@ const FormStepperComponent = () => {
                   }
                 });
               }
-              return Promise.resolve(); // Skip rules with unspecified action
+              return Promise.resolve();
             })
           );
           toast({
@@ -131,6 +140,8 @@ const FormStepperComponent = () => {
 
   const handleOnClear = useCallback(() => {
     setIsLoading(false);
+    setFlagCreatePolicy(true);
+    setFlagCreateRules(true);
     form.reset({
       name: '',
       description: '',
@@ -175,6 +186,7 @@ const FormStepperComponent = () => {
 
   const handleSave = useCallback(() => {
     const valuesPolicy = form.getValues() as PolicyFormValues;
+    setFlagCreateRules(true);
     setIsLoading(true);
     if (flagCreatePolicy) {
       mutationCreatePolicy.mutate({
@@ -184,6 +196,17 @@ const FormStepperComponent = () => {
       });
     }
   }, [flagCreatePolicy, form, mutationCreatePolicy]);
+
+  const handleSkipLogic = useCallback(() => {
+    const valuesPolicy = form.getValues() as PolicyFormValues;
+    setFlagCreateRules(false);
+    setIsLoading(true);
+    mutationCreatePolicy.mutate({
+      assignedTo: valuesPolicy.assignedTo,
+      description: valuesPolicy.description,
+      name: valuesPolicy.name
+    });
+  }, [form, mutationCreatePolicy]);
 
   const onSubmit = useCallback(() => {
     if (methods.current.id === 'policyForm') {
@@ -220,7 +243,7 @@ const FormStepperComponent = () => {
                         {step.id === 'policyForm' ? (
                           <PolicyForm isLoading={isLoading} />
                         ) : step.id === 'policyLogic' ? (
-                          <PolicyLogic isLoading={isLoading} policyForm={policyLogicForm} />
+                          <PolicyLogic isLoading={isLoading} policyLogicForm={policyLogicForm} />
                         ) : null}
                         <StepperControls className="pt-4">
                           <Button
@@ -233,8 +256,22 @@ const FormStepperComponent = () => {
                           >
                             Cancel
                           </Button>
+                          {methods.current.id === 'policyLogic' && (
+                            <Button
+                              variant="secondary"
+                              loading={isLoading}
+                              loadingPosition="start"
+                              disabled={isLoading || !form.formState.isValid}
+                              sx={{
+                                fontWeight: '600 !important'
+                              }}
+                              onClick={handleSkipLogic}
+                            >
+                              Skip Logic and Create Policy
+                            </Button>
+                          )}
                           <Button
-                            loading={isLoading}
+                            loading={isLoading && flagCreateRules}
                             loadingPosition="start"
                             type="submit"
                             disabled={
@@ -245,7 +282,7 @@ const FormStepperComponent = () => {
                               fontWeight: '600 !important'
                             }}
                           >
-                            {methods.current.id === 'policyLogic' ? 'Create Policy' : 'Next'}
+                            {methods.current.id === 'policyLogic' ? 'Create Policy and Rules' : 'Next'}
                           </Button>
                         </StepperControls>
                       </AccordionContent>
