@@ -210,7 +210,10 @@ export const ListPolicies = () => {
         title="Delete Policy"
         description={
           <>
-            Are you sure you want to delete the policy <strong>{tempPolicy?.name}</strong>? This action cannot be undone.
+            Are you sure you want to delete this policy? This action cannot be undone.
+            <br />
+            <br />
+            <strong>Note:</strong> Deleting a policy will remove it from all associated agentic services.
           </>
         }
         confirmButtonText="Delete"
