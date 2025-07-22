@@ -4,7 +4,7 @@
  */
 
 import {FallbackProps} from 'react-error-boundary';
-import {useRouteError, isRouteErrorResponse} from 'react-router-dom';
+import {isRouteErrorResponse, useRouteError} from 'react-router-dom';
 import {EmptyState} from '@outshift/spark-design';
 import {Card} from '../ui/card';
 
