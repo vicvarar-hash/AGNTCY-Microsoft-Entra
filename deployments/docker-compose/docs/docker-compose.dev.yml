@@ -1,0 +1,15 @@
+# Copyright 2025 Cisco Systems, Inc. and its affiliates
+# SPDX-License-Identifier: Apache-2.0
+
+---
+name: identity-docs
+services:
+  identity-docs:
+    container_name: identity-docs
+    pull_policy: always
+    build:
+      context: ../../../
+      dockerfile: deployments/docker/docs/Dockerfile
+    restart: always
+    ports:
+      - 3010:80
