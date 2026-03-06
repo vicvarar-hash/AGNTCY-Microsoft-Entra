@@ -20,6 +20,9 @@ export const AuthError: React.FC<ErrorPageProps> = ({error, resetErrorBoundary, 
     if (typeof error === 'string') {
       return error || 'Unknown error occurred';
     }
+    if (typeof error === 'object' && error !== null) {
+      return JSON.stringify(error);
+    }
     console.error(error);
     return 'Unknown error';
   };

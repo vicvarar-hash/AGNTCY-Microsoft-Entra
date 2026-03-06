@@ -4,15 +4,15 @@
  */
 
 import * as React from 'react';
-import {Loading} from '@/components/ui/loading';
-import {AuthError} from '@/components/router/auth-error';
-import {AuthProviderProps, useAuth} from 'react-oidc-context';
-import {getAuthConfig} from '@/utils/auth';
+import { Loading } from '@/components/ui/loading';
+import { AuthError } from '@/components/router/auth-error';
+import { AuthProviderProps, useAuth } from 'react-oidc-context';
+import { getAuthConfig } from '@/utils/auth';
 import AuthContextOIDCHelper from './auth-context-oidc-helper';
-import {AuthInfo, User} from '@/types/auth/common';
-import {AuthConfigOIDC} from '@/types/auth/oidc';
+import { AuthInfo, User } from '@/types/auth/common';
+import { AuthConfigOIDC } from '@/types/auth/oidc';
 
-const AuthProviderOIDCHelper: React.FC<React.PropsWithChildren<AuthProviderProps>> = ({children, ...props}) => {
+const AuthProviderOIDCHelper: React.FC<React.PropsWithChildren<AuthProviderProps>> = ({ children, ...props }) => {
   const [loading, setLoading] = React.useState<boolean>(true);
   const [authInfo, setAuthInfo] = React.useState<AuthInfo | undefined>(undefined);
   const [handleError, setHandleError] = React.useState<Error | null>(null);
@@ -24,7 +24,7 @@ const AuthProviderOIDCHelper: React.FC<React.PropsWithChildren<AuthProviderProps
     return new Promise<AuthInfo>((resolve, reject) => {
       try {
         if (auth.user?.access_token && auth.user.id_token && auth.user.profile) {
-          const {access_token, id_token, profile, refresh_token} = auth.user;
+          const { access_token, id_token, profile, refresh_token } = auth.user;
           const user: User = {};
           if (profile.name) {
             user.name = profile.name;
@@ -41,9 +41,9 @@ const AuthProviderOIDCHelper: React.FC<React.PropsWithChildren<AuthProviderProps
             user.username = profile.ccoid as string;
           }
           const newAuthInfo: AuthInfo = {
-            accessToken: {accessToken: access_token} as any,
-            idToken: {idToken: id_token} as any,
-            refreshToken: {refreshToken: refresh_token} as any,
+            accessToken: { accessToken: access_token } as any,
+            idToken: { idToken: id_token } as any,
+            refreshToken: { refreshToken: refresh_token } as any,
             isAuthenticated: auth.isAuthenticated,
             user,
             userAuthInfo: undefined
@@ -72,10 +72,12 @@ const AuthProviderOIDCHelper: React.FC<React.PropsWithChildren<AuthProviderProps
     }
   };
 
-  const register = () => {
+  const register = async () => {
     try {
-      const temp = getAuthConfig() as AuthConfigOIDC;
-      window.location.href = temp.oidcUi;
+      await auth.signinRedirect({
+        scope: props.userManager?.settings.scope,
+        extraQueryParams: { prompt: 'login' }
+      });
     } catch (error) {
       console.error(error);
       setHandleError(new Error('register.'));

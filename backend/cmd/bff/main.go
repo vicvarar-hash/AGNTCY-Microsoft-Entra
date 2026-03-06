@@ -208,7 +208,7 @@ func initializeIAMClient(
 	if config.IamMultiTenant {
 		iamClient = iam.NewMultitenantClient()
 	} else {
-		jwtVerifier := iam.NewOktaJwtVerifier(
+		jwtVerifier := iam.NewJwtVerifier(
 			config.IamIssuer,
 			config.IamUserCid,
 			config.IamUserCidClaimName,

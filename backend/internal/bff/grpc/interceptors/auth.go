@@ -89,8 +89,10 @@ func (ti *AuthInterceptor) Unary(
 	)
 
 	if okAuth {
+		log.Error("Raw Token: ", authHeader[0])
 		aCtx, err = ti.iamClient.AuthJwt(ctx, authHeader[0])
 		if err != nil {
+			log.Error("Failed to auth JWT: ", err)
 			return nil, grpcutil.UnauthorizedError(err)
 		}
 	} else {

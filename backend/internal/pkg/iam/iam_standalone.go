@@ -158,13 +158,17 @@ func (c *StandaloneClient) AuthJwt(
 }
 
 func (c *StandaloneClient) getTokenFromBearer(header string) (string, error) {
-	splitToken := strutil.TrimSlice(strings.Split(header, standaloneBearerPrefix))
-	if !strings.HasPrefix(header, standaloneBearerPrefix) ||
-		len(splitToken) < standaloneTokenComponentsLength {
+	if !strings.HasPrefix(header, standaloneBearerPrefix) {
 		return "", errors.New("invalid Authorization header format")
 	}
 
-	return splitToken[0], nil
+	tokenStr := strings.TrimPrefix(header, standaloneBearerPrefix)
+	tokenStr = strings.TrimSpace(tokenStr)
+	if tokenStr == "" {
+		return "", errors.New("empty auth token")
+	}
+
+	return tokenStr, nil
 }
 
 func (c *StandaloneClient) AuthAPIKey(

@@ -25,6 +25,7 @@ declare global {
     oidcUi?: string;
     oidcClientId?: string;
     oidcIssuer?: string;
+    oidcScope?: string;
     segmentId?: string;
     docsUrl?: string;
     mazeId?: string;
@@ -107,6 +108,11 @@ export default {
     ? import.meta.env.VITE_OIDC_ISSUER
     : typeof window !== 'undefined'
       ? window.oidcIssuer
+      : undefined,
+  OIDC_SCOPE: isEnvSet(import.meta.env.VITE_OIDC_SCOPE)
+    ? import.meta.env.VITE_OIDC_SCOPE
+    : typeof window !== 'undefined'
+      ? window.oidcScope
       : undefined,
   DOCS_URL: isEnvSet(import.meta.env.VITE_DOCS_URL)
     ? import.meta.env.VITE_DOCS_URL
